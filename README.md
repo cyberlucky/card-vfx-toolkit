@@ -1,4 +1,4 @@
 # Card FX Toolkit
 
-[🎮 Открыть демо](https://cyberlucky.github.io/card-vfx-toolkit/)
+<a href="https://cyberlucky.github.io/card-vfx-toolkit/" target="_blank">🎮 Открыть демо</a>
 
