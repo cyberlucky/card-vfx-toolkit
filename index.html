@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Card FX Toolkit — Demo</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      background: #1a1523;
+      font-family: system-ui, sans-serif;
+    }
+    .card {
+      position: relative;
+      width: 220px;
+      height: 320px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #3a2f55, #241d38);
+      border: 2px solid #6b5a9e;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      box-sizing: border-box;
+      color: #fff;
+    }
+    .card .name { font-size: 20px; font-weight: 700; }
+    .hpbar {
+      margin-top: 10px;
+      height: 14px;
+      border-radius: 7px;
+      background: #301a1a;
+      overflow: hidden;
+    }
+    .hpbar > div {
+      height: 100%;
+      background: linear-gradient(90deg, #d43a3a, #ff6655);
+      transition: width .4s ease;
+    }
+    .panel { display: flex; flex-direction: column; gap: 10px; }
+    .panel button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid #6b5a9e;
+      background: #2c2344;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .panel button:hover { background: #3d3060; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="name">Персей</div>
+    <div class="hpbar"><div id="hp" style="width: 80%"></div></div>
+  </div>
+
+  <div class="panel">
+    <button data-fx="damage">Урон −10</button>
+    <button data-fx="heal">Лечение +15</button>
+    <button data-fx="buff">Бафф</button>
+    <button data-fx="debuff">Дебафф</button>
+  </div>
+
+  <script type="module">
+    import { CardFX } from "./cardfx.js";
+
+    const el = document.getElementById("card");
+    const hp = document.getElementById("hp");
+    const fx = new CardFX(el);
+
+    let value = 80;
+
+    document.querySelectorAll("[data-fx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.dataset.fx;
+
+        if (kind === "damage") {
+          value = Math.max(0, value - 10);
+          fx.damage(10);
+        } else if (kind === "heal") {
+          value = Math.min(100, value + 15);
+          fx.heal(15);
+        } else if (kind === "buff") {
+          fx.buff("АТК +2");
+        } else if (kind === "debuff") {
+          fx.debuff("ЯД");
+        }
+
+        hp.style.width = value + "%";
+      });
+    });
+  </script>
+</body>
+</html>
