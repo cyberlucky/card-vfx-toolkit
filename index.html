@@ -65,6 +65,10 @@
     <button data-fx="heal">Лечение +15</button>
     <button data-fx="buff">Бафф</button>
     <button data-fx="debuff">Дебафф</button>
+    <button data-fx="bite">Укус</button>
+    <button data-fx="lightning">Молния</button>
+    <button data-fx="healplus">Плюсики</button>
+    <button data-fx="burn">Сгорание</button>
   </div>
 
   <script type="module">
@@ -91,6 +95,19 @@
         } else if (kind === "debuff") {
           fx.debuff("ЯД");
         }
+        else if (kind === "bite") {
+          fx.bite();
+        }
+        else if (kind === "lightning") {
+          fx.lightning();
+        }
+        else if (kind === "healplus") {
+          fx.healPlus();
+        }
+        else if (kind === "burn") {
+          fx.burn();
+        }
+
 
         hp.style.width = value + "%";
       });
