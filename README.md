@@ -4,6 +4,11 @@
 
 [🎮 Открыть демо](https://cyberlucky.github.io/card-vfx-toolkit/)
 
+| | | |
+|---|---|---|
+| ![Когти](gifs/claw.gif) | ![Молния](gifs/lightning.gif) | ![Горение](gifs/burn.gif) |
+| *`claws()` — засечки* | *`lightning(n)` — молния* | *`burn(onComplete)` — горение* |
+
 ## Возможности
 
 - плавающие цифры урона и лечения (+15 / −10)
