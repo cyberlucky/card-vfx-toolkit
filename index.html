@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
+  
 <head>
   <meta charset="utf-8" />
   <title>Card FX Toolkit — Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <style>
     body {
       margin: 0;
@@ -99,6 +102,21 @@
       background: rgba(140, 120, 255, .1);
       padding: 2px 8px;
       border-radius: 6px;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 70px 16px 60px; }
+
+      /* кнопки в строку с переносом вместо столбика */
+      .demo-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .demo-subtitle { display: none; } /* на узком экране лишний текст мешает */
+      .demo-footer code { display: block; margin-top: 4px; }
     }
 
   </style>
