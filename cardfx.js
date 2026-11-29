@@ -79,7 +79,7 @@ const STYLE = `
     left: -4%;
     width: 108%;
     height: 48%;
-    background: linear-gradient(180deg, #3a0d0d, #7a1a1a);
+    background: linear-gradient(180deg, #1a1523, #131212);
     pointer-events: none;
     z-index: 3;
   }
@@ -342,10 +342,10 @@ export class CardFX {
       const p = document.createElement("div");
       p.className = "cfx-plus";
       p.textContent = "+";
-      p.style.left = 20 + Math.random() * 60 + "%";
-      p.style.top = 40 + Math.random() * 40 + "%";
-      p.style.fontSize = 14 + Math.random() * 14 + "px";
-      p.style.animationDelay = i * 90 + "ms";
+      p.style.left = 10 + Math.random() * 60 + "%";
+      p.style.top = 40 + Math.random() * 20 + "%";
+      p.style.fontSize = 36 + Math.random() * 36 + "px";
+      p.style.animationDelay = i * 120 + "ms";
       this.layer.appendChild(p);
       setTimeout(() => p.remove(), 1500 + i * 90);
     }
