@@ -1,5 +1,27 @@
 // cardfx.js — Card FX Toolkit (vanilla JS, no dependencies)
 
+const NOISE = "data:image/svg+xml," + encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+    <filter id="n">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.34 0.34 0.34 0 0"/>
+      <feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1 1 1"/></feComponentTransfer>
+    </filter>
+    <rect width="300" height="300" filter="url(#n)"/>
+  </svg>`);
+
+const CRUMBS = "data:image/svg+xml," + encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="420" height="420">
+    <filter id="n">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0.5 0.5 0 0"/>
+      <feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1"/></feComponentTransfer>
+    </filter>
+    <rect width="420" height="420" filter="url(#n)"/>
+  </svg>`);
+
+
+
 const STYLE = `
   .cfx-layer {
     position: absolute;
@@ -144,6 +166,31 @@ const STYLE = `
     0%   { opacity: 0; transform: translate(0, 0) scale(.4); }
     15%  { opacity: 1; }
     100% { opacity: 0; transform: translate(var(--drift, 0), -140px) scale(1); }
+  }
+
+  :root { --cfx-noise: url("${NOISE}"); }
+  .cfx-ring {
+    position: absolute;   /* обязательно absolute, не fixed */
+    border-radius: 50%;
+    border: 14px solid #ff7a1f;
+    filter: blur(4px);
+    box-shadow: 0 0 16px 6px rgba(255, 120, 30, .75),
+                inset 0 0 18px 6px rgba(255, 205, 90, .9);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .cfx-sparks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  .cfx-ash {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, #2a1206, #0d0603);
   }
 
 
@@ -305,26 +352,167 @@ export class CardFX {
   }
 
   burn(onComplete) {
-    for (let i = 0; i < 16; i++) {
-      const p = document.createElement("div");
-      p.className = "cfx-ember";
-      p.style.left = Math.random() * 100 + "%";
-      p.style.top = 30 + Math.random() * 65 + "%";
-      p.style.setProperty("--drift", (Math.random() * 50 - 25) + "px");
-      const s = 4 + Math.random() * 6;
-      p.style.width = s + "px";
-      p.style.height = s + "px";
-      p.style.animationDelay = Math.random() * 600 + "ms";
-      this.layer.appendChild(p);
-      setTimeout(() => p.remove(), 2400);
-    }
+    if (this._burning) return;   // защита от повторного запуска
+    this._burning = true;
 
-    this.el.classList.add("cfx-burning");
+    const el = this.el;
+    const DUR = 2000;
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const cx = w / 2;
+    const cy = h * 1.25;
+    const maxR = Math.hypot(w / 2, h * 1.25) + 60;
+    const rect = el.getBoundingClientRect();
+    const crumbs = `url("${CRUMBS}")`;
 
-    setTimeout(() => {
-      this.el.classList.remove("cfx-burning");
-      if (onComplete) onComplete();
-    }, 1700);
+    // окно-клип по габаритам карты — здесь живёт кольцо
+    const clip = document.createElement("div");
+    clip.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;` +
+      `width:${w}px;height:${h}px;overflow:hidden;pointer-events:none;z-index:9999;`;
+    document.body.appendChild(clip);
+
+    const ring = document.createElement("div");
+    ring.className = "cfx-ring";
+    clip.appendChild(ring);
+
+    const ash = document.createElement("div");
+    ash.className = "cfx-ash";
+    this.layer.appendChild(ash);
+
+    // один слой искр на весь экран
+    const sparks = document.createElement("div");
+    sparks.className = "cfx-sparks";
+    document.body.appendChild(sparks);
+
+    const embers = [];
+
+    const spawnEmber = () => {
+      for (let i = 0; i < 60; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+
+        const p = document.createElement("div");
+        p.className = "cfx-ember";
+        p.style.animation = "none";
+        const s = 3 + Math.random() * 5;
+        p.style.width = p.style.height = s + "px";
+        p.style.left = "0";
+        p.style.top = "0";
+        sparks.appendChild(p);
+
+        embers.push({
+          el: p,
+          x: rect.left + x,
+          y: rect.top + y,
+          vx: (Math.random() - .5) * 1.6,
+          vy: -(.8 + Math.random() * 1.4),
+          swayAmp: .4 + Math.random() * .9,
+          swayFreq: 2 + Math.random() * 3,
+          phase: Math.random() * Math.PI * 2,
+          born: performance.now(),
+          life: 1200 + Math.random() * 800
+        });
+        return;
+      }
+    };
+
+    const start = performance.now();
+    let r = 0;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / DUR);
+      const ease = t * t * (3 - 2 * t);
+      r = ease * maxR;
+
+      // карта: чистая растущая дыра, без крошек — чтобы HP не просвечивал рябью
+      const erase = `radial-gradient(circle at ${cx}px ${cy}px, ` +
+        `transparent ${Math.max(0, r - 4)}px, black ${r + 2}px)`;
+      el.style.maskImage = erase;
+
+      // пепел: зона сгорания, пересечённая с крошками
+      const reveal = `radial-gradient(circle at ${cx}px ${cy}px, ` +
+        `black ${Math.max(0, r - 30)}px, transparent ${r - 2}px)`;
+      ash.style.maskImage = `${reveal}, ${crumbs}`;
+      ash.style.maskSize = "auto, 420px 420px";
+      ash.style.maskRepeat = "no-repeat, repeat";
+      ash.style.maskPosition = "0 0, 0 0";
+      ash.style.maskComposite = "intersect";
+
+      ash.style.filter = t < .2
+        ? `brightness(${1 + (t / .2) * .6})`
+        : "";
+
+      ring.style.width = ring.style.height = r * 2 + "px";
+      ring.style.left = cx - r + "px";
+      ring.style.top = cy - r + "px";
+      ring.style.opacity = t > .75 ? String(1 - (t - .75) / .25) : "1";
+
+      // держим минимум 5 живых угольков, спавним пачками
+      if (embers.length < 5) {
+        for (let i = 0; i < Math.min(3, 5 - embers.length); i++) spawnEmber();
+      }
+      if (Math.random() < .5) spawnEmber();
+
+      // движение: дрейф + синусоидальное покачивание
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const m = embers[i];
+        const age = (now - m.born) / 1000;
+
+        m.x += m.vx + Math.sin(age * m.swayFreq + m.phase) * m.swayAmp;
+        m.y += m.vy;
+        m.el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+
+        const k = 1 - (now - m.born) / m.life;
+        if (k <= 0 || m.y < rect.top - 60) {
+          m.el.remove();
+          embers.splice(i, 1);
+        } else {
+          m.el.style.opacity = String(k);
+        }
+      }
+
+      // дотлевание: тает только пепел
+      if (t > .8) {
+        ash.style.opacity = String(1 - (t - .8) / .2);
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        ash.style.maskImage = "";
+        ash.style.maskSize = "";
+        ash.style.maskRepeat = "";
+        ash.style.maskPosition = "";
+        ash.style.maskComposite = "";
+        ash.style.filter = "";
+        ash.style.opacity = "";
+
+        // карта возвращается чистой
+        el.style.opacity = "";
+        el.style.maskImage = "";
+        el.style.maskSize = "";
+        el.style.maskRepeat = "";
+        el.style.maskPosition = "";
+        el.style.maskComposite = "";
+        el.style.filter = "";
+
+        ring.remove();
+        ash.remove();
+        clip.remove();
+        sparks.remove();
+        embers.forEach(m => m.el.remove());
+        embers.length = 0;
+
+        this._burning = false;
+        if (onComplete) onComplete();
+      }
+    };
+
+    requestAnimationFrame(tick);
   }
+
+
   
 }
