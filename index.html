@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-  
+
 <head>
   <meta charset="utf-8" />
   <title>Card FX Toolkit — Demo</title>
@@ -31,6 +31,12 @@
       box-sizing: border-box;
       color: #fff;
     }
+    .card { text-shadow: 0 1px 4px rgba(0, 0, 0, .85); } /* наследуется всплывающим подписям эффектов */
+    .card .name,
+    .hpbar {
+      position: relative;
+      z-index: 1;
+    }
     .card .name { font-size: 20px; font-weight: 700; }
     .hpbar {
       margin-top: 10px;
@@ -45,6 +51,7 @@
       transition: width .4s ease;
     }
     .panel { display: flex; flex-direction: column; gap: 10px; }
+    .panel.locked { pointer-events: none; opacity: .5; cursor: default; }
     .panel button {
       padding: 10px 18px;
       border-radius: 8px;
@@ -53,6 +60,7 @@
       color: #fff;
       font-size: 15px;
       cursor: pointer;
+      transition: opacity .3s ease;
     }
     .panel button:hover { background: #3d3060; }
 
@@ -103,12 +111,34 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
+    .card-image {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;   /* те же скругления, что у карточки */
+      overflow: hidden;         /* картинка режется по рамке, эффекты — нет */
+    }
+    .card-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* скрим: затемняем нижнюю часть, чтобы имя и HP читались на фоне */
+    .card-image::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 45%;
+      background: linear-gradient(to top, rgba(15, 10, 25, .85), rgba(15, 10, 25, 0));
+      pointer-events: none;
+    }
 
     @media (max-width: 640px) {
       body { padding: 70px 16px 60px; }
 
       /* кнопки в строку с переносом вместо столбика */
-      .demo-controls {
+      .panel {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -116,9 +146,13 @@
       }
 
       .demo-subtitle { display: none; } /* на узком экране лишний текст мешает */
-      .demo-footer code { display: block; margin-top: 4px; }
+      .demo-footer code {
+        display: block;
+        margin-top: 4px;
+        word-break: break-all;
+        white-space: normal;
+      }
     }
-
   </style>
 </head>
 <body>
@@ -135,9 +169,13 @@
   </header>
 
   <div class="card" id="card">
+    <div class="card-image">
+      <img src="./card.jpg" alt="">
+    </div>
     <div class="name">Card name</div>
     <div class="hpbar"><div id="hp" style="width: 80%"></div></div>
   </div>
+
 
   <div class="panel">
     <button data-fx="damage">Урон −10</button>
@@ -154,48 +192,45 @@
     <code>git clone https://github.com/cyberlucky/card-vfx-toolkit</code>
   </footer>
 
-
   <script type="module">
     import { CardFX } from "./cardfx.js";
 
     const el = document.getElementById("card");
     const hp = document.getElementById("hp");
+    const panel = document.querySelector(".panel");
     const fx = new CardFX(el);
 
-    let value = 80;
+    const HP_START = 80;
+    let value = HP_START;
+
+    const resetCard = () => {
+      el.style.opacity = "";
+      hp.style.width = HP_START + "%";
+      value = HP_START;
+    };
+
+    const actions = {
+      damage: () => { value = Math.max(0, value - 10); fx.damage(10); },
+      heal: () => { value = Math.min(100, value + 15); fx.heal(15); },
+      buff: () => fx.buff("АТК +2"),
+      debuff: () => fx.debuff("ЯД"),
+      bite: () => fx.bite(),
+      lightning: () => fx.lightning(),
+      healplus: () => fx.healPlus(),
+      burn: () => {
+        // на время сгорания панель заблокирована —
+        // клики в окне неопределённости не ломают состояние
+        panel.classList.add("locked");
+        fx.burn(() => setTimeout(() => {
+          resetCard();
+          panel.classList.remove("locked");
+        }, 600));
+      }
+    };
 
     document.querySelectorAll("[data-fx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const kind = btn.dataset.fx;
-
-        if (kind === "damage") {
-          value = Math.max(0, value - 10);
-          fx.damage(10);
-        } else if (kind === "heal") {
-          value = Math.min(100, value + 15);
-          fx.heal(15);
-        } else if (kind === "buff") {
-          fx.buff("АТК +2");
-        } else if (kind === "debuff") {
-          fx.debuff("ЯД");
-        }
-        else if (kind === "bite") {
-          fx.bite();
-        }
-        else if (kind === "lightning") {
-          fx.lightning();
-        }
-        else if (kind === "healplus") {
-          fx.healPlus();
-        }
-        else if (kind === "burn") {
-          fx.burn(() => 
-            setTimeout(() => { 
-              el.style.opacity = ""; hp.style.width = "80%"; value = 80; }
-            , 600));
-        }
-
-
+        actions[btn.dataset.fx]?.();
         hp.style.width = value + "%";
       });
     });
