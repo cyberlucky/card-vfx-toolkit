@@ -4,9 +4,11 @@
 
 [🎮 Открыть демо](https://cyberlucky.github.io/card-vfx-toolkit/)
 
+## Эффекты
+
 | | | |
 |---|---|---|
-| ![Когти](gifs/claw.gif)<br>*`claws()` — засечки* | ![Молния](gifs/lightning.gif)<br>*`lightning(n)` — молния* | ![Горение](gifs/burn.gif)<br>*`burn(onComplete)` — горение* |
+| <img src="gifs/claw.gif" width="240" height="320" alt="Когти"><br><em><code>claws()</code> — засечки</em> | <img src="gifs/lightning.gif" width="240" height="320" alt="Молния"><br><em><code>lightning(n)</code> — молния</em> | <img src="gifs/burn.gif" width="240" height="320" alt="Горение"><br><em><code>burn(onComplete)</code> — горение</em> |
 
 
 ## Возможности
