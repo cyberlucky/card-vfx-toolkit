@@ -6,8 +6,8 @@
 
 | | | |
 |---|---|---|
-| ![Когти](gifs/claw.gif) | ![Молния](gifs/lightning.gif) | ![Горение](gifs/burn.gif) |
-| *`claws()` — засечки* | *`lightning(n)` — молния* | *`burn(onComplete)` — горение* |
+| ![Когти](gifs/claw.gif)<br>*`claws()` — засечки* | ![Молния](gifs/lightning.gif)<br>*`lightning(n)` — молния* | ![Горение](gifs/burn.gif)<br>*`burn(onComplete)` — горение* |
+
 
 ## Возможности
 
