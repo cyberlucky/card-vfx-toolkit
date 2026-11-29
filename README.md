@@ -1,2 +1,4 @@
-# card-vfx-toolkit
-Card FX Toolkit - карточные VFX без движка
+# Card FX Toolkit
+
+Живое демо: https://cyberlucky.github.io/card-vfx-toolkit/
+
