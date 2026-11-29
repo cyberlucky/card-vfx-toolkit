@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
-  <meta charset="utf-8" />
-  <title>Card FX Toolkit — Demo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card FX Toolkit — Demo</title>
+<style>
     body {
       margin: 0;
       min-height: 100vh;
@@ -17,6 +15,7 @@
       background: #1a1523;
       font-family: system-ui, sans-serif;
     }
+
     .card {
       position: relative;
       width: 220px;
@@ -30,26 +29,63 @@
       padding: 16px;
       box-sizing: border-box;
       color: #fff;
+      /* overflow НЕ трогаем — эффекты тулкита вылезают за края */
+      text-shadow: 0 1px 4px rgba(0,0,0,.85);
     }
-    .card { text-shadow: 0 1px 4px rgba(0, 0, 0, .85); } /* наследуется всплывающим подписям эффектов */
-    .card .name,
-    .hpbar {
+
+    .card-image {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      overflow: hidden;       /* режем только картинку, не эффекты */
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* скрим: затемняет низ карточки, чтобы текст читался.
+       Живёт на слое картинки — слой эффектов остаётся поверх. */
+    .card-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,8,18,.85) 0%, rgba(10,8,18,.45) 25%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .name, .hpbar {
       position: relative;
       z-index: 1;
     }
-    .card .name { font-size: 20px; font-weight: 700; }
+
+    .name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
     .hpbar {
-      margin-top: 10px;
-      height: 14px;
-      border-radius: 7px;
-      background: #301a1a;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(0,0,0,.55);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.18);
       overflow: hidden;
     }
-    .hpbar > div {
+
+    .hpbar #hp {
       height: 100%;
-      background: linear-gradient(90deg, #d43a3a, #ff6655);
-      transition: width .4s ease;
+      width: 80%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #db2a2a, #eb5050);
+      box-shadow: 0 0 8px rgba(235, 90, 110, 0.911);
+      transition: width .3s ease;
     }
+
     .panel { display: flex; flex-direction: column; gap: 10px; }
     .panel.locked { pointer-events: none; opacity: .5; cursor: default; }
     .panel button {
@@ -111,41 +147,16 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
-    .card-image {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      border-radius: inherit;   /* те же скругления, что у карточки */
-      overflow: hidden;         /* картинка режется по рамке, эффекты — нет */
-    }
-    .card-image img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    /* скрим: затемняем нижнюю часть, чтобы имя и HP читались на фоне */
-    .card-image::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 45%;
-      background: linear-gradient(to top, rgba(15, 10, 25, .85), rgba(15, 10, 25, 0));
-      pointer-events: none;
-    }
 
     @media (max-width: 640px) {
       body { padding: 70px 16px 60px; }
-
-      /* кнопки в строку с переносом вместо столбика */
       .panel {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
         justify-content: center;
       }
-
-      .demo-subtitle { display: none; } /* на узком экране лишний текст мешает */
+      .demo-subtitle { display: none; }
       .demo-footer code {
         display: block;
         margin-top: 4px;
@@ -153,13 +164,12 @@
         white-space: normal;
       }
     }
-  </style>
+</style>
 </head>
 <body>
+
   <header class="demo-header">
-    <a class="demo-title" href="https://github.com/cyberlucky/card-vfx-toolkit">
-      card-vfx-toolkit
-    </a>
+    <a class="demo-title" href="#">card-vfx-toolkit</a>
     <span class="demo-subtitle">
       Лёгкие CSS/JS-эффекты для карточек — без зависимостей
     </span>
@@ -176,7 +186,6 @@
     <div class="hpbar"><div id="hp" style="width: 80%"></div></div>
   </div>
 
-
   <div class="panel">
     <button data-fx="damage">Урон −10</button>
     <button data-fx="heal">Лечение +15</button>
@@ -186,13 +195,16 @@
     <button data-fx="lightning">Молния</button>
     <button data-fx="healplus">Плюсики</button>
     <button data-fx="burn">Сгорание</button>
+    <button data-fx="slashes">Засечки</button>
+    <button data-fx="orb">Сфера</button>
+    <button data-fx="claws">Когти</button>
   </div>
 
   <footer class="demo-footer">
     <code>git clone https://github.com/cyberlucky/card-vfx-toolkit</code>
   </footer>
 
-  <script type="module">
+<script type="module">
     import { CardFX } from "./cardfx.js";
 
     const el = document.getElementById("card");
@@ -218,14 +230,15 @@
       lightning: () => fx.lightning(),
       healplus: () => fx.healPlus(),
       burn: () => {
-        // на время сгорания панель заблокирована —
-        // клики в окне неопределённости не ломают состояние
         panel.classList.add("locked");
         fx.burn(() => setTimeout(() => {
           resetCard();
           panel.classList.remove("locked");
         }, 600));
-      }
+      },
+      slashes: () => fx.slashes(),
+      orb: () => fx.orb(),
+      claws: () => fx.claws()
     };
 
     document.querySelectorAll("[data-fx]").forEach((btn) => {
@@ -234,6 +247,6 @@
         hp.style.width = value + "%";
       });
     });
-  </script>
+</script>
 </body>
 </html>

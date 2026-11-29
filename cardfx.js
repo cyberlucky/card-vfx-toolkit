@@ -193,6 +193,151 @@ const STYLE = `
     background: linear-gradient(to top, #2a1206, #0d0603);
   }
 
+  /* ---- slash: анимешные засечки ---- */
+  .cfx-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .cfx-slash {
+    position: absolute;
+    left: -15%;
+    width: 130%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent 0%, #ffffff 45%, #ffffff 55%, transparent 100%);
+    box-shadow: 0 0 10px 2px rgba(255,255,255,.9), 0 0 26px 6px rgba(160,200,255,.6);
+    transform: scaleX(0) rotate(var(--ang));
+    pointer-events: none;
+    z-index: 5;
+    animation: cfx-slash .5s ease-out forwards;
+  }
+  @keyframes cfx-slash {
+    0%   { opacity: 0; transform: scaleX(0) rotate(var(--ang)); }
+    15%  { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
+    60%  { opacity: .9; transform: scaleX(1) rotate(var(--ang)); }
+    100% { opacity: 0;  transform: scaleX(1.05) rotate(var(--ang)); }
+  }
+
+  /* ---- orb: жёлтая сфера с ломаными разрядами ---- */
+  .cfx-orb-core {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #ffe98a 35%, #ffb02e 70%, transparent 100%);
+    box-shadow: 0 0 30px 10px rgba(255,190,60,.8);
+    pointer-events: none;
+    z-index: 4;
+    animation: cfx-orb-core 1.1s ease-out forwards;
+  }
+  @keyframes cfx-orb-core {
+    0%   { transform: scale(.2);   opacity: 0; }
+    18%  { transform: scale(1.15); opacity: 1; }
+    30%  { transform: scale(.95); }
+    45%  { transform: scale(1.2); }
+    100% { transform: scale(.4);   opacity: 0; }
+  }
+  .cfx-orb-ring {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,214,90,.9);
+    box-shadow: 0 0 14px 4px rgba(255,190,60,.55);
+    pointer-events: none;
+    z-index: 3;
+    animation: cfx-orb-ring .9s ease-out forwards;
+  }
+  @keyframes cfx-orb-ring {
+    0%   { transform: scale(1); opacity: .9; }
+    100% { transform: scale(9); opacity: 0; }
+  }
+  .cfx-orb-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .cfx-orb-svg path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: cfx-orb-draw .45s ease-out forwards,
+               cfx-orb-flicker 1.15s ease-out forwards;
+  }
+  @keyframes cfx-orb-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes cfx-orb-flicker {
+    0%   { opacity: 1; }
+    30%  { opacity: .5; }
+    45%  { opacity: 1; }
+    70%  { opacity: .35; }
+    100% { opacity: 0; }
+  }
+  .cfx-orb-spark {
+    opacity: 0;
+    animation: cfx-orb-spark .5s ease-out .35s forwards;
+  }
+  @keyframes cfx-orb-spark {
+    0%   { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ---- claws: когти с кровью из следов ---- */
+  .cfx-claw {
+    position: absolute;
+    height: 26px;
+    pointer-events: none;
+    z-index: 4;
+    background: linear-gradient(90deg, rgba(120,0,0,0), #a01212 20%, #d61a1a 55%, rgba(120,0,0,0));
+    clip-path: polygon(
+      0 20%, 8% 0, 18% 35%, 30% 5%, 40% 40%, 52% 10%, 63% 42%,
+      74% 8%, 86% 38%, 95% 12%, 100% 30%,
+      100% 80%, 92% 100%, 80% 60%, 68% 95%, 55% 62%,
+      44% 98%, 32% 65%, 20% 100%, 8% 70%, 0 85%
+    );
+    filter: drop-shadow(0 0 6px rgba(255,40,40,.7));
+    transform-origin: 0 50%;
+    opacity: 0;
+    animation: cfx-claw-in .28s cubic-bezier(.2,.9,.3,1.4) forwards,
+               cfx-claw-out .8s ease-in 1.1s forwards;
+  }
+  @keyframes cfx-claw-in {
+    0%   { opacity: 0; transform: scaleX(.1) rotate(var(--ang)); }
+    100% { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
+  }
+  @keyframes cfx-claw-out {
+    from { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,40,40,.7)); }
+    to   { opacity: 0; filter: drop-shadow(0 0 6px rgba(255,40,40,.7)) blur(6px); }
+  }
+  .cfx-drop {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff4040, #8e0000 70%);
+    box-shadow: 0 0 4px rgba(255,30,30,.8);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .cfx-drip {
+    position: absolute;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(180deg, rgba(160,10,10,.9), rgba(90,0,0,0));
+    transform-origin: top center;
+    pointer-events: none;
+    z-index: 4;
+    animation: cfx-drip 1.4s ease-out forwards;
+  }
+  @keyframes cfx-drip {
+    0%   { transform: scaleY(0); opacity: .9; }
+    55%  { transform: scaleY(1); opacity: .8; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+
 
 `;
 
@@ -514,5 +659,269 @@ export class CardFX {
   }
 
 
-  
+  // --- засечки: три светящихся разреза подряд ---
+  slashes() {
+    const angles = [-35, 20, -10];
+
+    setTimeout(() => {
+      const f = document.createElement("div");
+      f.className = "cfx-flash";
+      f.style.background = "rgba(255,255,255,.75)";
+      this.layer.appendChild(f);
+      setTimeout(() => f.remove(), 350);
+    }, 60);
+
+    // окно-клип: засечки обрезаются по границам и скруглению карточки,
+    // при этом общий слой остаётся overflow: visible (glow и пепел не режутся)
+    const clip = document.createElement("div");
+    clip.className = "cfx-clip";
+    clip.style.borderRadius = getComputedStyle(this.el).borderRadius;
+    this.layer.appendChild(clip);
+    setTimeout(() => clip.remove(), 950);
+
+    angles.forEach((deg, i) => {
+      setTimeout(() => {
+        const s = document.createElement("div");
+        s.className = "cfx-slash";
+        s.style.setProperty("--ang", deg + "deg");
+        s.style.top = 18 + i * 24 + Math.random() * 8 + "%";
+        s.style.height = 2.5 + Math.random() * 2 + "px";
+        clip.appendChild(s);
+        setTimeout(() => s.remove(), 600);
+      }, i * 120);
+    });
+
+    this.shake();
+  }
+
+  // --- сфера: жёлтое ядро + расходящиеся ломаные разряды ---
+  orb() {
+    const w = this.el.clientWidth;
+    const h = this.el.clientHeight;
+    const cx = w / 2;
+    const cy = h * 0.45;
+
+    const core = document.createElement("div");
+    core.className = "cfx-orb-core";
+    core.style.left = cx - 32 + "px";
+    core.style.top = cy - 32 + "px";
+    this.layer.appendChild(core);
+
+    const ring = document.createElement("div");
+    ring.className = "cfx-orb-ring";
+    ring.style.left = cx - 10 + "px";
+    ring.style.top = cy - 10 + "px";
+    this.layer.appendChild(ring);
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.classList.add("cfx-orb-svg");
+
+    let inner = "";
+    const rays = 8;
+
+    for (let i = 0; i < rays; i++) {
+      // у каждого разряда своя толщина, число сегментов и амплитуда дрожи
+      const thick = 1.4 + Math.random() * 3.2;          // 1.4–4.6 px
+      const segs = 3 + Math.floor(Math.random() * 6);   // 3–8 сегментов
+      const jitterMax = 5 + Math.random() * 24;         // 5–29 px
+      const baseAng = (i / rays) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const step = (Math.min(w, h) * (0.55 + Math.random() * 0.45)) / segs;
+
+      let x = cx, y = cy, d = `M ${x} ${y}`;
+      for (let s = 1; s <= segs; s++) {
+        // дрожь нарастает к кончику: у основания ровно, к краю сильнее
+        const k = s / segs;
+        const a = baseAng + ((Math.random() - 0.5) * jitterMax) / 40 * (0.3 + k);
+        x += Math.cos(a) * step;
+        y += Math.sin(a) * step;
+        d += ` L ${x} ${y}`;
+      }
+
+      const hue = 48 + Math.random() * 8;
+      inner += `<path d="${d}" pathLength="100" fill="none"
+        stroke="hsl(${hue} 100% 65%)" stroke-width="${thick.toFixed(2)}"
+        stroke-linejoin="round" stroke-linecap="round"
+        style="filter: drop-shadow(0 0 ${(4 + thick * 2).toFixed(1)}px hsla(${hue} 100% 60% / .9));" />`;
+      inner += `<circle class="cfx-orb-spark" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"
+        r="${(2 + thick * 1.2).toFixed(1)}" fill="#fffbe6"
+        style="filter: drop-shadow(0 0 8px #ffd54a);" />`;
+    }
+
+    svg.innerHTML = inner;
+    this.layer.appendChild(svg);
+
+    setTimeout(() => core.remove(), 1200);
+    setTimeout(() => ring.remove(), 1000);
+    setTimeout(() => svg.remove(), 1600);
+  }
+
+  claws() {
+    const w = this.el.clientWidth;
+    const h = this.el.clientHeight;
+
+    this.flash("#ff2222");
+    this.shake();
+
+    // окно-клип: всё инлайном, чтобы не зависеть от CSS-классов —
+    // именно из-за отсутствия стилей у клипа пропадали капли
+    const clip = document.createElement("div");
+    Object.assign(clip.style, {
+      position: "absolute",
+      inset: "0",
+      overflow: "hidden",
+      borderRadius: getComputedStyle(this.el).borderRadius,
+      pointerEvents: "none",
+      zIndex: "6",
+    });
+    this.layer.appendChild(clip);
+    setTimeout(() => clip.remove(), 2800);
+
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const baseAngle = (-30 + Math.random() * 20) * Math.PI / 180;
+    const cx = w * (0.42 + Math.random() * 0.16);
+    const gap = h * 0.16;
+    const bloodDelay = 180;
+
+    for (let i = 0; i < 3; i++) {
+      const len = Math.min(w, h) * (0.75 + Math.random() * 0.25);
+      const ang = baseAngle + (Math.random() - 0.5) * 0.18;
+      const midX = cx + (Math.random() - 0.5) * w * 0.1;
+      const midY = h * 0.32 + i * gap + (Math.random() - 0.5) * 10;
+
+      const drawAng = dir === 1 ? ang : Math.PI - ang;
+      const originX = dir === 1 ? midX - len / 2 : midX + len / 2;
+
+      const mh = 11 + Math.floor(Math.random() * 4);
+      const m = document.createElement("div");
+      m.className = "cfx-claw";
+      m.style.setProperty("--ang", drawAng + "rad");
+      m.style.left = originX + "px";
+      m.style.top = midY - mh / 2 + "px";
+      m.style.width = len + "px";
+      m.style.height = mh + "px";
+      clip.appendChild(m);
+      setTimeout(() => m.remove(), 2000);
+
+      // капли вдоль раны — после прореза
+      setTimeout(() => {
+        const drops = 7 + Math.floor(Math.random() * 6);
+        for (let d = 0; d < drops; d++) {
+          const t = Math.random();
+          const px = originX + Math.cos(drawAng) * t * len + (Math.random() - 0.5) * 6;
+          const py = midY + Math.sin(drawAng) * t * len + (Math.random() - 0.5) * 4;
+          this._bloodDrop(px, py, clip);
+        }
+
+        // 2-4 ломаных потёка из случайных точек следа
+        for (let s = 0; s < 2 + Math.floor(Math.random() * 3); s++) {
+          const t = 0.2 + Math.random() * 0.55;
+          const px = originX + Math.cos(drawAng) * t * len;
+          const py = midY + Math.sin(drawAng) * t * len;
+          this._drip(px, py, clip);
+        }
+      }, bloodDelay);
+    }
+  }
+
+  // капля крови: рождается в точке, падает с разгоном (гравитация)
+  _bloodDrop(x, y, box = this.layer) {
+    const p = document.createElement("div");
+    p.className = "cfx-drop";
+    const s = 2.5 + Math.random() * 3;
+    p.style.width = p.style.height = s + "px";
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    box.appendChild(p);
+
+    const vx = (Math.random() - 0.5) * 0.7;
+    let vy = 0.3 + Math.random() * 0.6;
+    const g = 0.12 + Math.random() * 0.06;
+    const life = 900 + Math.random() * 500;
+    const born = performance.now();
+
+    let px = x, py = y;
+    const tick = (now) => {
+      const t = (now - born) / life;
+      if (t >= 1) { p.remove(); return; }
+      vy += g;
+      px += vx;
+      py += vy;
+      p.style.transform = `translate(${px - x}px, ${py - y}px)`;
+      p.style.opacity = String(1 - t * t);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ломаный потёк: залитая лента с убывающей толщиной, проявляется сверху вниз
+  _drip(x, y, box) {
+    const height = 34 + Math.random() * 30;   // длина 34–64px
+    const wRoot = 3.4 + Math.random() * 1.4;  // толщина у раны
+    const wTip = 0.4;                          // сходится в точку
+    const segs = 5 + Math.floor(Math.random() * 3);
+    const pad = 12;
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", pad * 2);
+    svg.setAttribute("height", height + pad);
+    svg.style.position = "absolute";
+    svg.style.left = (x - pad) + "px";
+    svg.style.top = y + "px";
+    svg.style.overflow = "visible";
+
+    // ломаная ось струйки
+    const pts = [[pad, 0]];
+    for (let k = 1; k <= segs; k++) {
+      pts.push([pad + (Math.random() - 0.5) * 9, (k * height) / segs]);
+    }
+
+    // лента: левый и правый край каждого сегмента со своей толщиной
+    const left = [], right = [];
+    for (let k = 0; k < pts.length; k++) {
+      const t = k / segs;
+      const wd = (wRoot + (wTip - wRoot) * Math.pow(t, 1.2)) / 2;
+      const prev = pts[Math.max(0, k - 1)];
+      const next = pts[Math.min(pts.length - 1, k + 1)];
+      let dx = next[0] - prev[0], dy = next[1] - prev[1];
+      const n = Math.hypot(dx, dy) || 1;
+      dx /= n; dy /= n;
+      // перпендикуляр к оси
+      left.push([pts[k][0] - dy * wd, pts[k][1] + dx * wd]);
+      right.push([pts[k][0] + dy * wd, pts[k][1] - dx * wd]);
+    }
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
+    let d = "M " + f(left[0]);
+    for (let k = 1; k < left.length; k++) d += " L " + f(left[k]);
+    for (let k = right.length - 1; k >= 0; k--) d += " L " + f(right[k]);
+    d += " Z";
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "#8f1116");
+    svg.appendChild(path);
+
+    // капелька-утолщение у раны: кровь скапливается, прежде чем потечь
+    const blob = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    blob.setAttribute("cx", pad);
+    blob.setAttribute("cy", 0);
+    blob.setAttribute("r", (wRoot / 2 + 1.2).toFixed(1));
+    blob.setAttribute("fill", "#8f1116");
+    svg.appendChild(blob);
+
+    box.appendChild(svg);
+
+    // проявление сверху вниз через clip-path — без dashoffset и WAAPI
+    svg.style.clipPath = "inset(0 0 100% 0)";
+    svg.getBoundingClientRect();          // фиксируем стартовое состояние
+    svg.style.transition = "clip-path .5s ease-out, opacity .6s ease";
+    requestAnimationFrame(() => {
+      svg.style.clipPath = "inset(0 0 0% 0)";
+    });
+
+    setTimeout(() => { svg.style.opacity = "0"; }, 1150);
+    setTimeout(() => svg.remove(), 1850);
+  }
+
+
 }
